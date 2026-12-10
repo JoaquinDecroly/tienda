@@ -1,10 +1,13 @@
 package es.decroly.tienda_decroly.controllers;
 
 import es.decroly.tienda_decroly.domain.Familia;
+import es.decroly.tienda_decroly.dto.PaginaDto;
 import es.decroly.tienda_decroly.services.FamiliaService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -21,8 +24,8 @@ public class FamiliaRestController {
 
     @Operation(summary = "Listar todas las familias")
     @GetMapping
-    public List<Familia> listar() {
-        return familiaService.listar();
+    public PaginaDto<Familia> listar(@PageableDefault(sort = "nombre") Pageable pageable) {
+        return familiaService.listar(pageable);
     }
 
     @Operation(summary = "Consultar una familia por su id")
@@ -30,6 +33,7 @@ public class FamiliaRestController {
     public Familia buscarPorId(@PathVariable Long id) {
         return familiaService.buscarPorId(id);
     }
+
 
     @Operation(summary = "Crear una familia")
     @PostMapping

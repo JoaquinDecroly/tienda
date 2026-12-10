@@ -2,7 +2,8 @@ package es.decroly.tienda_decroly.services;
 
 import es.decroly.tienda_decroly.domain.Familia;
 import es.decroly.tienda_decroly.domain.Producto;
-import es.decroly.tienda_decroly.dto.PaginaProductosDto;
+import es.decroly.tienda_decroly.dto.PaginaDto;
+import es.decroly.tienda_decroly.dto.ProductoDto;
 import es.decroly.tienda_decroly.dto.ProductoPeticionDto;
 import es.decroly.tienda_decroly.exceptions.PeticionIncorrectaException;
 import es.decroly.tienda_decroly.exceptions.RecursoNoEncontradoException;
@@ -12,8 +13,7 @@ import es.decroly.tienda_decroly.repositories.ProductoRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,9 +29,11 @@ public class ProductoServiceJpa implements ProductoService {
     private final ProductoMapper productoMapper;
 
     @Override
-    public List<Producto> listar() {
-        return productoRepository.findAll();
+    public PaginaDto<ProductoDto> listar(Pageable pageable) {
+        Page<Producto> pagina = productoRepository.findAll(pageable);
+        return productoMapper.aPagina(pagina);
     }
+
 
     @Override
     public Producto buscarPorId(Long id) {
@@ -90,61 +92,46 @@ public class ProductoServiceJpa implements ProductoService {
     }
 
     @Override
-    public List<Producto> buscar(String texto, BigDecimal precioMaximo) {
+    public PaginaDto<Producto> buscar(String texto, BigDecimal precioMaximo,
+                                      Pageable pageable) {
+        Page<Producto> resultado;
         if (texto != null && !texto.isBlank()) {
-            return productoRepository.findByNombreContainingIgnoreCase(texto);
+            resultado = productoRepository.findByNombreContainingIgnoreCase(texto, pageable);
+        } else if (precioMaximo != null) {
+            resultado = productoRepository.findByPrecioLessThanEqual(precioMaximo, pageable);
+        } else {
+            resultado = productoRepository.findAll(pageable);
         }
-        if (precioMaximo != null) {
-            return productoRepository.findByPrecioLessThanEqual(precioMaximo);
-        }
-        return productoRepository.findAll();      // sin filtros: todos
+        return PaginaDto.desde(resultado);
     }
 
     @Override
-    public List<Producto> listarConStockBajo(int limite) {
+    public PaginaDto<Producto> listarConStockBajo(int limite, Pageable pageable) {
         if (limite < 0) {
-            throw new PeticionIncorrectaException("Limite negativo");
+            throw new PeticionIncorrectaException("El limite no puede ser negativo");
         }
-        return productoRepository.findByStockLessThanOrderByStockAsc(limite);
+        return PaginaDto.desde(productoRepository.findByStockLessThan(limite, pageable));
     }
 
     @Override
-    public List<Producto> listarMasCarosQueLaMedia() {
-        return productoRepository.buscarMasCarosQueLaMedia();
-
+    public PaginaDto<Producto> listarMasCarosQueLaMedia(Pageable pageable) {
+        return PaginaDto.desde(productoRepository.buscarMasCarosQueLaMedia(pageable));
     }
 
     @Override
-    public List<Producto> buscarEntrePrecios(BigDecimal min, BigDecimal max) {
+    public PaginaDto<Producto> buscarEntrePrecios(BigDecimal min, BigDecimal max,
+                                                  Pageable pageable) {
         if (min.compareTo(max) > 0) {
             throw new PeticionIncorrectaException(
                     "El precio minimo no puede ser mayor que el maximo");
         }
-        return productoRepository.buscarEntrePrecios(min, max);
+        return PaginaDto.desde(productoRepository.findByPrecioBetween(min, max, pageable));
     }
 
-    @Override
-    public PaginaProductosDto listarPagina(int pagina, int tamano, String orden) {
-        if (pagina < 0 || tamano < 1 || tamano > 50) {
-            throw new PeticionIncorrectaException(
-                    "Pagina o tamano no validos (tamano entre 1 y 50)");
-        }
-        if (!orden.equals("nombre") && !orden.equals("precio")
-                && !orden.equals("stock")) {
-            throw new PeticionIncorrectaException(
-                    "Solo se puede ordenar por nombre, precio o stock");
-        }
-        PageRequest peticion = PageRequest.of(pagina, tamano, Sort.by(orden));
-        Page<Producto> resultado = productoRepository.findAll(peticion);
-        return new PaginaProductosDto(resultado.getContent(),
-                resultado.getNumber(), resultado.getSize(),
-                resultado.getTotalElements(), resultado.getTotalPages());
-
-    }
 
     @Override
-    public List<Producto> listarPorFamilia(Long familiaId) {
-        return productoRepository.findByFamiliaId(familiaId);
+    public PaginaDto<Producto> listarPorFamilia(Long familiaId, Pageable pageable) {
+        return PaginaDto.desde(productoRepository.findByFamiliaId(familiaId, pageable));
     }
 
     @Override

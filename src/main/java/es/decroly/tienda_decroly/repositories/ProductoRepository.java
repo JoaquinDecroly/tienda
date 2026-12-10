@@ -1,6 +1,8 @@
 package es.decroly.tienda_decroly.repositories;
 
 import es.decroly.tienda_decroly.domain.Producto;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -10,21 +12,25 @@ import java.util.List;
 
 public interface ProductoRepository extends JpaRepository<Producto, Long> {
 
-    List<Producto> findByNombreContainingIgnoreCase(String texto);
-    List<Producto> findByPrecioLessThanEqual(BigDecimal precioMaximo);
-    List<Producto> findByStockLessThanOrderByStockAsc(int limite);
+    Page<Producto> findByNombreContainingIgnoreCase(String texto, Pageable pageable);
 
-    @Query("SELECT p FROM Producto p WHERE p.precio > "
-            + "(SELECT AVG(p2.precio) FROM Producto p2) ORDER BY p.precio DESC")
-    List<Producto> buscarMasCarosQueLaMedia();
+    Page<Producto> findByPrecioLessThanEqual(BigDecimal precioMaximo, Pageable pageable);
 
-
-    @Query("SELECT p FROM Producto p "
-            + "WHERE p.precio BETWEEN :min AND :max ORDER BY p.precio")
-    List<Producto> buscarEntrePrecios(@Param("min") BigDecimal min,
-                                      @Param("max") BigDecimal max);
+    Page<Producto> findByStockLessThan(int limite, Pageable pageable);   // sin OrderBy
 
     List<Producto> findByFamiliaId(Long familiaId);
-    boolean existsByFamiliaId(Long familiaId);
+
+    Page<Producto> findByFamiliaId(Long familiaId, Pageable pageable);
+
+    Page<Producto> findByPrecioBetween(BigDecimal min, BigDecimal max,
+                                       Pageable pageable);                // sustituye a la @Query
+
+    @Query(value = "SELECT p FROM Producto p WHERE p.precio > "
+            + "(SELECT AVG(p2.precio) FROM Producto p2)",
+            countQuery = "SELECT COUNT(p) FROM Producto p WHERE p.precio > "
+                    + "(SELECT AVG(p2.precio) FROM Producto p2)")
+    Page<Producto> buscarMasCarosQueLaMedia(Pageable pageable);          // sin ORDER BY
+
+    boolean existsByFamiliaId(Long id);
 }
 

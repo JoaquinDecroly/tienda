@@ -2,12 +2,14 @@ package es.decroly.tienda_decroly.services;
 
 import es.decroly.tienda_decroly.domain.Familia;
 import es.decroly.tienda_decroly.domain.Producto;
+import es.decroly.tienda_decroly.dto.PaginaDto;
 import es.decroly.tienda_decroly.exceptions.ConflictoException;
 import es.decroly.tienda_decroly.exceptions.PeticionIncorrectaException;
 import es.decroly.tienda_decroly.exceptions.RecursoNoEncontradoException;
 import es.decroly.tienda_decroly.repositories.FamiliaRepository;
 import es.decroly.tienda_decroly.repositories.ProductoRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -20,8 +22,8 @@ public class FamiliaServiceJpa  implements  FamiliaService{
     private final FamiliaRepository familiaRepository;
     private final ProductoRepository productoRepository;
     @Override
-    public List<Familia> listar() {
-        return familiaRepository.findAll();
+    public PaginaDto<Familia> listar(Pageable pageable) {
+        return PaginaDto.desde(familiaRepository.findAll(pageable));
     }
 
     @Override

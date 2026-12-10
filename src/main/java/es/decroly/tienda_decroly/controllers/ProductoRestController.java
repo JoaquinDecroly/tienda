@@ -13,13 +13,15 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.net.URI;
-import java.util.List;
 
 @Tag(name = "Productos", description = "Catalogo de productos")
 @RestController
@@ -34,8 +36,8 @@ public class ProductoRestController {
     @Operation(summary = "Listar todos los productos")
     @ApiResponse(responseCode = "200", description = "Lista de productos")
     @GetMapping
-    public List<Producto> listar() {
-        return productoService.listar();
+    public PaginaDto<ProductoDto> listar(@PageableDefault(sort = "nombre") Pageable pageable) {
+        return productoService.listar(pageable);
     }
 
 
@@ -49,12 +51,13 @@ public class ProductoRestController {
     public Producto buscarPorId(
             @Parameter(description = "Id del producto", example = "1")
             @PathVariable Long id) {
-        return productoService.buscarPorId(id);
+        return  productoService.buscarPorId(id);
     }
+
     /*Get generado para utilizr los mapper solo como prueba añadida*/
     @GetMapping("/mapper/{id}")
-    public ProductoRespuestaDto buscar(@PathVariable Long id) {
-        return productoMapper.aRespuesta(productoService.buscarPorId(id));
+    public Producto buscar(@PathVariable Long id) {
+        return productoService.buscarPorId(id);
     }
 
 
@@ -133,39 +136,33 @@ public class ProductoRestController {
     // GET /api/productos/buscar?texto=raton
     // GET /api/productos/buscar?precioMaximo=20
     @GetMapping("/buscar")
-    public List<Producto> buscar(
-            @RequestParam(required = false) String texto,
-            @RequestParam(required = false) BigDecimal precioMaximo) {
-        return productoService.buscar(texto, precioMaximo);
+    public PaginaDto<Producto> buscar(@RequestParam(required = false) String texto,
+                                      @RequestParam(required = false) BigDecimal precioMaximo,
+                                      @PageableDefault(sort = "nombre") Pageable pageable) {
+        return productoService.buscar(texto, precioMaximo, pageable);
     }
 
     // GET /api/productos/stock-bajo?limite=10
     @GetMapping("/stock-bajo")
-    public List<Producto> stockBajo(
-            @RequestParam(defaultValue = "5") int limite) {
-        return productoService.listarConStockBajo(limite);
+    public PaginaDto<Producto> stockBajo(@RequestParam(defaultValue = "5") int limite,
+                                         @PageableDefault(sort = "stock") Pageable pageable) {
+        return productoService.listarConStockBajo(limite, pageable);
     }
+
 
     // GET /api/productos/mas-caros
     @GetMapping("/mas-caros")
-    public List<Producto> productosMasCaros() {
-        return productoService.listarMasCarosQueLaMedia();
+    public PaginaDto<Producto> masCaros(
+            @PageableDefault(sort = "precio", direction = Sort.Direction.DESC) Pageable pageable) {
+        return productoService.listarMasCarosQueLaMedia(pageable);
     }
 
     // GET /api/productos/sentre-precios?min=10&max=50
     @GetMapping("/entre-precios")
-    public List<Producto> productosEntrePrecios(
-            @RequestParam BigDecimal min, @RequestParam BigDecimal max) {
-        return productoService.buscarEntrePrecios(min, max);
-    }
-
-    // GET /api/productos/paginado?pagina=0&tamano=5&orden=precio
-    @GetMapping("/paginado")
-    public PaginaProductosDto paginado(
-            @RequestParam(defaultValue = "0") int pagina,
-            @RequestParam(defaultValue = "5") int tamano,
-            @RequestParam(defaultValue = "nombre") String orden) {
-        return productoService.listarPagina(pagina, tamano, orden);
+    public PaginaDto<Producto> entrePrecios(@RequestParam BigDecimal min,
+                                            @RequestParam BigDecimal max,
+                                            @PageableDefault(sort = "precio") Pageable pageable) {
+        return productoService.buscarEntrePrecios(min, max, pageable);
     }
 
     // POST /api/productos/trasladar?origen=1&destino=2
@@ -175,6 +172,12 @@ public class ProductoRestController {
         // En el controlador, antes de llamar al servicio
         System.out.println("Servicio: " + productoService.getClass().getName());
         return new TrasladoDto(productoService.trasladar(origen, destino));
+    }
+
+    @GetMapping("/{id}/productos")
+    public PaginaDto<Producto> productos(@PathVariable Long id,
+                                         @PageableDefault(sort = "nombre") Pageable pageable) {
+        return productoService.listarPorFamilia(id, pageable);
     }
 
 }

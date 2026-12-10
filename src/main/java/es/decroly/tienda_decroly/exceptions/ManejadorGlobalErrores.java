@@ -3,6 +3,7 @@ package es.decroly.tienda_decroly.exceptions;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.core.PropertyReferenceException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.validation.FieldError;
@@ -69,6 +70,12 @@ public class ManejadorGlobalErrores {
         }
         problema.setProperty("errores", errores);
         return problema;
+    }
+
+    @ExceptionHandler(PropertyReferenceException.class)
+    public ProblemDetail ordenNoValido(PropertyReferenceException ex) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
+                "No se puede ordenar por '" + ex.getPropertyName() + "'");
     }
 
 }

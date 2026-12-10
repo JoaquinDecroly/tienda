@@ -1,8 +1,10 @@
 package es.decroly.tienda_decroly.services;
 
 import es.decroly.tienda_decroly.domain.Producto;
-import es.decroly.tienda_decroly.dto.PaginaProductosDto;
+import es.decroly.tienda_decroly.dto.PaginaDto;
+import es.decroly.tienda_decroly.dto.ProductoDto;
 import es.decroly.tienda_decroly.dto.ProductoPeticionDto;
+import org.springframework.data.domain.Pageable;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -11,13 +13,6 @@ import java.util.List;
  * Operaciones del catalogo de productos de la tienda.
  */
 public interface ProductoService {
-
-    /**
-     * Devuelve todos los productos del catalogo.
-     *
-     * @return la lista de productos (puede estar vacia)
-     */
-    List<Producto> listar();
 
     /**
      * Busca un producto por su identificador.
@@ -57,18 +52,17 @@ public interface ProductoService {
      */
     void borrar(Long id);
 
-    List<Producto> buscar(String texto, BigDecimal precioMaximo);
+    PaginaDto<ProductoDto> listar(Pageable pageable);
 
-    List<Producto> listarConStockBajo(int limite);
+    PaginaDto<Producto> buscar(String texto, BigDecimal precioMaximo, Pageable pageable);
 
+    PaginaDto<Producto> listarConStockBajo(int limite, Pageable pageable);
 
-    List<Producto> listarMasCarosQueLaMedia();
+    PaginaDto<Producto> listarMasCarosQueLaMedia(Pageable pageable);
 
-    List<Producto> buscarEntrePrecios(BigDecimal min, BigDecimal max);
+    PaginaDto<Producto> buscarEntrePrecios(BigDecimal min, BigDecimal max, Pageable pageable);
 
-    PaginaProductosDto listarPagina(int pagina, int tamano, String orden);
-
-    List<Producto> listarPorFamilia(Long familiaId);
+    PaginaDto<Producto> listarPorFamilia(Long familiaId, Pageable pageable);
 
     int trasladar(Long origen, Long destino);
 }

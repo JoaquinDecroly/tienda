@@ -1,18 +1,20 @@
 package es.decroly.tienda_decroly.mappers;
 
 import es.decroly.tienda_decroly.domain.Producto;
+import es.decroly.tienda_decroly.dto.PaginaDto;
+import es.decroly.tienda_decroly.dto.ProductoDto;
 import es.decroly.tienda_decroly.dto.ProductoPeticionDto;
-import es.decroly.tienda_decroly.dto.ProductoRespuestaDto;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.ReportingPolicy;
+import org.springframework.data.domain.Page;
 
 import java.util.List;
 
 /**
  * Conversiones entre la entidad Producto y sus DTO.
- *
+ * <p>
  * Solo se declaran los metodos: MapStruct escribe la clase
  * ProductoMapperImpl al compilar (target/generated-sources/annotations).
  * componentModel = "spring" la convierte en un bean que se inyecta
@@ -25,13 +27,28 @@ public interface ProductoMapper {
 
     // ---------- Entidad -> DTO respuesta de la API ----------
 
-    /** Los atributos con el mismo nombre se copian solos; los de la familia se indican. */
+    /**
+     * Los atributos con el mismo nombre se copian solos; los de la familia se indican.
+     */
     @Mapping(target = "familiaId", source = "familia.id")
     @Mapping(target = "familiaNombre", source = "familia.nombre")
-    ProductoRespuestaDto aRespuesta(Producto producto);
+    ProductoDto aDto(Producto producto);
 
-    /** Recorre la lista y llama al metodo anterior con cada producto. */
-    List<ProductoRespuestaDto> aRespuesta(List<Producto> productos);
+    List<ProductoDto> aDto(List<Producto> productos);
+
+    /**
+     * Recorre la lista y llama al metodo anterior con cada producto.
+     */
+    List<ProductoDto> aRespuesta(List<Producto> productos);
+
+    default PaginaDto<ProductoDto> aPagina(Page<Producto> page) {
+        return new PaginaDto<>(
+                aDto(page.getContent()),
+                page.getNumber(),
+                page.getSize(),
+                page.getTotalElements(),
+                page.getTotalPages());
+    }
 
     // ---------- Peticion -> entidad ----------
 
@@ -44,4 +61,5 @@ public interface ProductoMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "familia", ignore = true)
     void copiarDatos(ProductoPeticionDto peticion, @MappingTarget Producto producto);
+
 }
