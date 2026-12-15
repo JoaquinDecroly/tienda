@@ -7,12 +7,11 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.web.PageableDefault;
+import org.springframework.data.web.SortDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
-import java.util.List;
 
 @Tag(name = "Familias", description = "Familias de productos")
 @RestController
@@ -24,7 +23,7 @@ public class FamiliaRestController {
 
     @Operation(summary = "Listar todas las familias")
     @GetMapping
-    public PaginaDto<Familia> listar(@PageableDefault(sort = "nombre") Pageable pageable) {
+    public PaginaDto<Familia> listar(@SortDefault(sort = "nombre") Pageable pageable) {
         return familiaService.listar(pageable);
     }
 

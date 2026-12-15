@@ -16,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.data.web.SortDefault;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -36,7 +37,7 @@ public class ProductoRestController {
     @Operation(summary = "Listar todos los productos")
     @ApiResponse(responseCode = "200", description = "Lista de productos")
     @GetMapping
-    public PaginaDto<ProductoDto> listar(@PageableDefault(sort = "nombre") Pageable pageable) {
+    public PaginaDto<ProductoDto> listar(@SortDefault(sort = "nombre") Pageable pageable) {
         return productoService.listar(pageable);
     }
 
@@ -138,14 +139,13 @@ public class ProductoRestController {
     @GetMapping("/buscar")
     public PaginaDto<Producto> buscar(@RequestParam(required = false) String texto,
                                       @RequestParam(required = false) BigDecimal precioMaximo,
-                                      @PageableDefault(sort = "nombre") Pageable pageable) {
-        return productoService.buscar(texto, precioMaximo, pageable);
+                                      @SortDefault(sort = "nombre") Pageable pageable) {return productoService.buscar(texto, precioMaximo, pageable);
     }
 
     // GET /api/productos/stock-bajo?limite=10
     @GetMapping("/stock-bajo")
     public PaginaDto<Producto> stockBajo(@RequestParam(defaultValue = "5") int limite,
-                                         @PageableDefault(sort = "stock") Pageable pageable) {
+                                         @SortDefault(sort = "stock") Pageable pageable) {
         return productoService.listarConStockBajo(limite, pageable);
     }
 
@@ -161,7 +161,7 @@ public class ProductoRestController {
     @GetMapping("/entre-precios")
     public PaginaDto<Producto> entrePrecios(@RequestParam BigDecimal min,
                                             @RequestParam BigDecimal max,
-                                            @PageableDefault(sort = "precio") Pageable pageable) {
+                                            @SortDefault(sort = "precio") Pageable pageable) {
         return productoService.buscarEntrePrecios(min, max, pageable);
     }
 
@@ -176,7 +176,7 @@ public class ProductoRestController {
 
     @GetMapping("/{id}/productos")
     public PaginaDto<Producto> productos(@PathVariable Long id,
-                                         @PageableDefault(sort = "nombre") Pageable pageable) {
+                                         @SortDefault(sort = "nombre") Pageable pageable) {
         return productoService.listarPorFamilia(id, pageable);
     }
 
